@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医小粮AI医学助手 - 体征分析与五谷粥推荐</title>
+    <!-- 使用安全的CDN链接 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <style>
+        /* 将整个CSS放在这里 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e6f7ff 0%, #f0f9ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(to right, #3a8ffe, #2a5fc1);
+            color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(58, 143, 254, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .ai-doctor {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .doctor-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3a8ffe 0%, #2a5fc1 100%);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 8px solid #e6f2ff;
+            box-shadow: 0 10px 20px rgba(58, 143, 254, 0.3);
+        }
+        
+        .doctor-avatar i {
+            font-size: 70px;
+            color: white;
+        }
+        
+        .doctor-name {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #3a8ffe, #2a5fc1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+        
+        .doctor-title {
+            color: #5d6d7e;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            background: #f0f7ff;
+            padding: 8px 20px;
+            border-radius: 20px;
+        }
+        
+        .doctor-status {
+            display: flex;
+            align-items: center;
+            background: #e8f4fc;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            background: #2ecc71;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+        
+        .speech-bubble {
+            background: #f8faff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #3a8ffe;
+            width: 100%;
+        }
+        
+        .speech-bubble p {
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .chat-header {
+            background: linear-gradient(to right, #3a8ffe, #2a5fc1);
+            color: white;
+            padding: 20px;
+            font-size: 1.2rem;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .chat-messages {
+            padding: 20px;
+            height: 300px;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .ai-message .message-content {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 80%;
+            border: 1px solid #eee;
+        }
+        
+        .chat-input-area {
+            padding: 20px;
+            background: white;
+            display: flex;
+            border-radius: 0 0 15px 15px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e7ff;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .send-btn {
+            background: linear-gradient(to right, #3a8ffe, #2a5fc1);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 0 30px;
+            margin-left: 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .upload-area {
+            border: 3px dashed #3a8ffe;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 25px;
+            cursor: pointer;
+            background: #f8faff;
+        }
+        
+        .upload-icon {
+            font-size: 50px;
+            color: #3a8ffe;
+            margin-bottom: 15px;
+        }
+        
+        #photo-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .analysis-result, .porridge-recommendation {
+            background: #f8faff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(to right, #3a8ffe, #2a5fc1);
+            color: white;
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #3a8ffe;
+            border: 2px solid #3a8ffe;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #5d6d7e;
+            font-size: 0.9rem;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-heartbeat"></i> 医小粮AI医学助手</h1>
+            <p class="subtitle">智能体征分析 · 个性化五谷粥推荐 · 会说话的AI医生形象</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="card ai-doctor">
+                <div class="doctor-avatar">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <h2 class="doctor-name">医小粮</h2>
+                <p class="doctor-title">AI医学健康顾问 · 食疗专家</p>
+                <div class="doctor-status">
+                    <div class="status-indicator"></div>
+                    <span>在线为您服务</span>
+                </div>
+                
+                <div class="speech-bubble" id="doctor-speech">
+                    <p>👋 您好！我是医小粮，您的AI医学助手。我可以帮您分析面部或舌部照片中的体征，并根据中医食疗理论为您推荐合适的五谷粥配方。</p>
+                </div>
+                
+                <div class="warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>重要提示：</strong> 本工具仅为健康咨询参考，不能替代专业医疗建议。
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="chat-header">
+                    <i class="fas fa-comments"></i> 与医小粮对话
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message ai-message">
+                        <div class="message-content">
+                            <strong>医小粮:</strong> 您好！我是医小粮，您的AI医学助手。我可以帮您分析照片中的体征并提供相应的五谷粥建议。
+                        </div>
+                    </div>
+                    <div class="message ai-message">
+                        <div class="message-content">
+                            <strong>医小粮:</strong> 请点击右侧上传照片区域，上传您的面部或舌部照片。我会分析其中的体征，然后为您推荐合适的五谷粥配方。
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="user-input" placeholder="输入您的问题...">
+                    <button class="send-btn" id="send-btn">发送</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="doctor-title"><i class="fas fa-camera"></i> 照片体征分析</h2>
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <p style="font-size: 1.1rem; margin-bottom: 10px; color: #2a5fc1; font-weight: bold;">点击上传照片</p>
+                    <p style="font-size: 0.9rem; color: #5d6d7e;">支持面部、舌部照片，用于体征分析</p>
+                    <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+                    <img id="photo-preview" src="" alt="照片预览">
+                </div>
+                
+                <div class="analysis-result" id="analysis-result">
+                    <h3><i class="fas fa-stethoscope"></i> 体征分析结果</h3>
+                    <ul class="signs-list" id="signs-list">
+                        <!-- 动态生成 -->
+                    </ul>
+                </div>
+                
+                <div class="porridge-recommendation" id="porridge-recommendation">
+                    <h3><i class="fas fa-utensils"></i> 推荐五谷粥</h3>
+                    <div id="porridge-name" style="font-size: 1.2rem; font-weight: bold; color: #e67e22; margin-bottom: 10px;"></div>
+                    <p id="porridge-description"></p>
+                    
+                    <h4 style="margin: 15px 0 10px 0; color: #5d6d7e;">主要食材：</h4>
+                    <div class="ingredients" id="ingredients">
+                        <!-- 动态生成 -->
+                    </div>
+                    
+                    <h4 style="margin: 15px 0 10px 0; color: #5d6d7e;">制作方法：</h4>
+                    <p class="instructions" id="instructions"></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="action-btn primary-btn" id="analyze-btn">
+                <i class="fas fa-search-medical"></i> 分析照片
+            </button>
+            <button class="action-btn secondary-btn" id="clear-btn">
+                <i class="fas fa-redo"></i> 重置
+            </button>
+            <button class="action-btn secondary-btn" id="demo-btn">
+                <i class="fas fa-magic"></i> 示例分析
+            </button>
+        </div>
+        
+        <footer>
+            <p>医小粮 AI医学助手 - 本工具基于AI模拟分析，结果仅供参考</p>
+            <p style="margin-top: 5px;">健康咨询请遵医嘱，食疗建议需结合个人体质</p>
+        </footer>
+    </div>
+
+    <script>
+        // 简化版的JavaScript功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取元素
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const chatMessages = document.getElementById('chat-messages');
+            const uploadArea = document.getElementById('upload-area');
+            const photoUpload = document.getElementById('photo-upload');
+            const photoPreview = document.getElementById('photo-preview');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const demoBtn = document.getElementById('demo-btn');
+            const analysisResult = document.getElementById('analysis-result');
+            const porridgeRecommendation = document.getElementById('porridge-recommendation');
+            const doctorSpeech = document.getElementById('doctor-speech');
+            
+            // 初始化隐藏分析结果
+            analysisResult.style.display = 'none';
+            porridgeRecommendation.style.display = 'none';
+            
+            // 上传照片功能
+            uploadArea.addEventListener('click', function() {
+                photoUpload.click();
+            });
+            
+            photoUpload.addEventListener('change', function(e) {
+                if (e.target.files.length) {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        photoPreview.src = e.target.result;
+                        photoPreview.style.display = 'block';
+                        
+                        // 添加消息
+                        addMessage('医小粮', '照片上传成功！请点击"分析照片"按钮进行体征分析。', 'ai');
+                        updateDoctorSpeech('照片上传成功！请点击"分析照片"按钮进行分析。');
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // 发送消息功能
+            sendBtn.addEventListener('click', sendMessage);
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') sendMessage();
+            });
+            
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (!message) return;
+                
+                // 添加用户消息
+                addMessage('您', message, 'user');
+                userInput.value = '';
+                
+                // 更新医生说话
+                updateDoctorSpeech('正在思考您的问题...');
+                
+                // AI回复
+                setTimeout(function() {
+                    const response = getAIResponse(message);
+                    addMessage('医小粮', response, 'ai');
+                    updateDoctorSpeech(response);
+                }, 1000);
+            }
+            
+            // 分析照片功能
+            analyzeBtn.addEventListener('click', function() {
+                if (!photoPreview.src) {
+                    addMessage('医小粮', '请先上传照片再进行分析。', 'ai');
+                    return;
+                }
+                
+                addMessage('医小粮', '正在分析照片中的体征...', 'ai');
+                updateDoctorSpeech('正在分析照片体征，请稍候...');
+                
+                setTimeout(function() {
+                    // 模拟分析结果
+                    const signs = [
+                        { name: '面色', value: '略显苍白', confidence: '85%' },
+                        { name: '舌质', value: '淡红', confidence: '78%' },
+                        { name: '舌苔', value: '薄白', confidence: '82%' },
+                        { name: '眼周', value: '轻微浮肿', confidence: '75%' },
+                        { name: '唇色', value: '偏淡', confidence: '80%' }
+                    ];
+                    
+                    // 模拟五谷粥推荐
+                    const porridge = {
+                        name: '补气养血四神粥',
+                        description: '此粥针对气血不足、面色苍白的体质，具有健脾养胃、补气养血的功效。',
+                        ingredients: ['小米', '红枣', '枸杞', '山药', '桂圆', '糯米'],
+                        instructions: '1. 将小米、糯米洗净浸泡30分钟；2. 红枣去核，山药去皮切小块；3. 将所有食材放入锅中，加水煮沸后转小火慢炖40分钟；4. 最后加入枸杞和桂圆，再煮10分钟即可。'
+                    };
+                    
+                    // 显示分析结果
+                    displayAnalysisResults(signs, porridge);
+                    
+                    addMessage('医小粮', '分析完成！根据您的体征，我推荐"补气养血四神粥"。', 'ai');
+                    updateDoctorSpeech('分析完成！为您推荐了合适的五谷粥配方。');
+                }, 2000);
+            });
+            
+            // 示例分析功能
+            demoBtn.addEventListener('click', function() {
+                addMessage('医小粮', '正在加载示例分析...', 'ai');
+                updateDoctorSpeech('加载示例分析中...');
+                
+                // 使用示例图片
+                photoPreview.src = 'https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80';
+                photoPreview.style.display = 'block';
+                
+                setTimeout(function() {
+                    const signs = [
+                        { name: '面色', value: '偏黄无华', confidence: '88%' },
+                        { name: '舌质', value: '淡白', confidence: '85%' },
+                        { name: '舌苔', value: '白腻', confidence: '82%' },
+                        { name: '眼袋', value: '明显', confidence: '90%' },
+                        { name: '唇色', value: '淡白无华', confidence: '78%' }
+                    ];
+                    
+                    const porridge = {
+                        name: '健脾祛湿八宝粥',
+                        description: '此粥针对脾虚湿盛、面色萎黄的体质，具有健脾益气、祛湿和中的功效。',
+                        ingredients: ['薏米', '赤小豆', '茯苓', '白扁豆', '莲子', '芡实', '小米', '红枣'],
+                        instructions: '1. 将薏米、赤小豆、莲子、芡实提前浸泡2小时；2. 茯苓磨成粉备用；3. 将所有食材（除茯苓粉外）放入锅中，加水煮沸后转小火慢炖1小时；4. 最后加入茯苓粉，搅拌均匀再煮10分钟即可。'
+                    };
+                    
+                    displayAnalysisResults(signs, porridge);
+                    
+                    addMessage('医小粮', '示例分析完成！根据示例体征，我推荐"健脾祛湿八宝粥"。', 'ai');
+                    updateDoctorSpeech('示例分析完成！');
+                }, 1500);
+            });
+            
+            // 重置功能
+            clearBtn.addEventListener('click', function() {
+                if (confirm('确定要重置所有内容吗？')) {
+                    // 清除聊天记录
+                    while (chatMessages.children.length > 2) {
+                        chatMessages.removeChild(chatMessages.lastChild);
+                    }
+                    
+                    // 清除照片
+                    photoPreview.src = '';
+                    photoPreview.style.display = 'none';
+                    
+                    // 隐藏分析结果
+                    analysisResult.style.display = 'none';
+                    porridgeRecommendation.style.display = 'none';
+                    
+                    // 清除文件输入
+                    photoUpload.value = '';
+                    
+                    addMessage('医小粮', '已重置所有内容，您可以重新开始。', 'ai');
+                    updateDoctorSpeech('已重置，有什么我可以帮您的吗？');
+                }
+            });
+            
+            // 辅助函数
+            function addMessage(sender, text, type) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message ' + (type === 'user' ? 'user-message' : 'ai-message');
+                
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                contentDiv.innerHTML = `<strong>${sender}:</strong> ${text}`;
+                
+                messageDiv.appendChild(contentDiv);
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            function getAIResponse(message) {
+                const lowerMsg = message.toLowerCase();
+                
+                if (lowerMsg.includes('你好')) return '您好！我是医小粮，您的AI医学助手。';
+                if (lowerMsg.includes('功能')) return '我可以分析照片体征并推荐五谷粥。';
+                if (lowerMsg.includes('照片')) return '请点击上传照片区域，上传面部或舌部照片进行分析。';
+                if (lowerMsg.includes('舌苔')) return '舌苔是中医诊断的重要依据。上传舌部照片我可以为您分析。';
+                if (lowerMsg.includes('粥')) return '我会根据您的体征推荐合适的五谷粥配方。';
+                if (lowerMsg.includes('谢谢')) return '不客气！有任何健康问题都可以问我。';
+                
+                return '我主要专注于通过照片分析体征并提供五谷粥建议。';
+            }
+            
+            function updateDoctorSpeech(text) {
+                doctorSpeech.innerHTML = `<p>${text}</p>`;
+            }
+            
+            function displayAnalysisResults(signs, porridge) {
+                // 显示分析结果
+                analysisResult.style.display = 'block';
+                porridgeRecommendation.style.display = 'block';
+                
+                // 清空之前的列表
+                const signsList = document.getElementById('signs-list');
+                signsList.innerHTML = '';
+                
+                // 添加体征分析结果
+                signs.forEach(sign => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span style="font-weight: bold; width: 80px; display: inline-block;">${sign.name}:</span> ${sign.value} (${sign.confidence})`;
+                    signsList.appendChild(li);
+                });
+                
+                // 添加五谷粥推荐
+                document.getElementById('porridge-name').textContent = porridge.name;
+                document.getElementById('porridge-description').textContent = porridge.description;
+                document.getElementById('instructions').textContent = porridge.instructions;
+                
+                // 添加食材
+                const ingredientsDiv = document.getElementById('ingredients');
+                ingredientsDiv.innerHTML = '';
+                porridge.ingredients.forEach(ingredient => {
+                    const span = document.createElement('span');
+                    span.className = 'ingredient';
+                    span.textContent = ingredient;
+                    span.style.cssText = 'background: #ff9a3c; color: white; padding: 5px 12px; border-radius: 20px; margin: 0 5px 5px 0; display: inline-block;';
+                    ingredientsDiv.appendChild(span);
+                });
+            }
+            
+            // 初始欢迎消息
+            setTimeout(function() {
+                addMessage('医小粮', '欢迎使用医小粮AI医学助手！上传照片或直接与我对话吧。', 'ai');
+            }, 500);
+        });
+    </script>
+</body>
+</html>
