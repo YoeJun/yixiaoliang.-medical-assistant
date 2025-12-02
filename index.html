@@ -4,15 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>医小粮AI医学助手 - 体征分析与五谷粥推荐</title>
-    <!-- 使用安全的CDN链接 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* 将整个CSS放在这里 */
+        /* 完整CSS样式 - 包含语音按钮样式 */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
         }
         
         body {
@@ -20,13 +19,11 @@
             min-height: 100vh;
             padding: 20px;
             color: #333;
-            line-height: 1.6;
         }
         
         .container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 15px;
         }
         
         header {
@@ -40,40 +37,40 @@
         }
         
         h1 {
-            font-size: 2.2rem;
+            font-size: 2.5rem;
             margin-bottom: 10px;
         }
         
         .subtitle {
-            font-size: 1rem;
-            opacity: 0.9;
+            font-size: 1.1rem;
+            opacity: 0.95;
             max-width: 800px;
             margin: 0 auto;
+            line-height: 1.6;
         }
         
         .main-content {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            display: flex;
+            flex-wrap: wrap;
             gap: 25px;
             margin-bottom: 30px;
         }
         
-        .card {
+        .ai-doctor {
+            flex: 1;
+            min-width: 300px;
             background: white;
             border-radius: 20px;
             padding: 25px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-        }
-        
-        .ai-doctor {
             display: flex;
             flex-direction: column;
             align-items: center;
         }
         
         .doctor-avatar {
-            width: 150px;
-            height: 150px;
+            width: 180px;
+            height: 180px;
             border-radius: 50%;
             background: linear-gradient(135deg, #3a8ffe 0%, #2a5fc1 100%);
             margin-bottom: 20px;
@@ -85,14 +82,14 @@
         }
         
         .doctor-avatar i {
-            font-size: 70px;
+            font-size: 80px;
             color: white;
         }
         
         .doctor-name {
-            font-size: 1.8rem;
+            font-size: 2rem;
             color: #2c3e50;
-            margin-bottom: 10px;
+            margin-bottom: 5px;
             background: linear-gradient(to right, #3a8ffe, #2a5fc1);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -108,143 +105,242 @@
             border-radius: 20px;
         }
         
-        .doctor-status {
-            display: flex;
-            align-items: center;
-            background: #e8f4fc;
-            padding: 10px 20px;
-            border-radius: 25px;
-            margin-bottom: 25px;
-        }
-        
-        .status-indicator {
-            width: 12px;
-            height: 12px;
-            background: #2ecc71;
-            border-radius: 50%;
-            margin-right: 12px;
-        }
-        
         .speech-bubble {
             background: #f8faff;
-            border-radius: 15px;
+            border-radius: 20px;
             padding: 20px;
-            margin-top: 20px;
+            margin-top: 25px;
             border-left: 5px solid #3a8ffe;
             width: 100%;
         }
         
-        .speech-bubble p {
-            color: #2c3e50;
-            margin: 0;
+        .chat-container {
+            flex: 2;
+            min-width: 300px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
         
         .chat-header {
             background: linear-gradient(to right, #3a8ffe, #2a5fc1);
             color: white;
-            padding: 20px;
+            padding: 22px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .voice-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .voice-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 1.2rem;
-            border-radius: 15px 15px 0 0;
+        }
+        
+        .voice-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .voice-btn.listening {
+            background: #ff4757;
+            animation: listening-pulse 1.5s infinite;
+        }
+        
+        @keyframes listening-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 71, 87, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
         }
         
         .chat-messages {
-            padding: 20px;
-            height: 300px;
+            flex: 1;
+            padding: 25px;
             overflow-y: auto;
+            max-height: 400px;
             background: #f9f9f9;
         }
         
         .message {
-            margin-bottom: 15px;
+            margin-bottom: 22px;
             display: flex;
             align-items: flex-start;
         }
         
+        .user-message {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 12px;
+            flex-shrink: 0;
+        }
+        
+        .user-message .message-avatar {
+            background: #3a8ffe;
+            color: white;
+        }
+        
+        .ai-message .message-avatar {
+            background: #ff9a3c;
+            color: white;
+        }
+        
+        .message-content {
+            max-width: 75%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+        }
+        
+        .user-message .message-content {
+            background: #3a8ffe;
+            color: white;
+            border-top-right-radius: 5px;
+        }
+        
         .ai-message .message-content {
             background: white;
-            padding: 12px 18px;
-            border-radius: 18px;
-            max-width: 80%;
-            border: 1px solid #eee;
+            color: #333;
+            border: 1px solid #eaeaea;
+            border-top-left-radius: 5px;
         }
         
         .chat-input-area {
-            padding: 20px;
-            background: white;
+            padding: 22px;
+            border-top: 1px solid #eee;
             display: flex;
-            border-radius: 0 0 15px 15px;
+            background: white;
         }
         
-        .chat-input {
+        .input-wrapper {
             flex: 1;
-            padding: 12px 20px;
+            display: flex;
+            margin-right: 15px;
             border: 2px solid #e0e7ff;
-            border-radius: 30px;
-            font-size: 1rem;
+            border-radius: 35px;
+            overflow: hidden;
+            align-items: center;
+            padding: 0 15px;
+        }
+        
+        #user-input {
+            flex: 1;
+            border: none;
+            padding: 15px;
+            font-size: 1.05rem;
             outline: none;
+            background: transparent;
         }
         
         .send-btn {
             background: linear-gradient(to right, #3a8ffe, #2a5fc1);
             color: white;
             border: none;
-            border-radius: 30px;
+            border-radius: 35px;
             padding: 0 30px;
-            margin-left: 15px;
+            font-size: 1.1rem;
             cursor: pointer;
             font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .photo-analysis {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
         }
         
         .upload-area {
             border: 3px dashed #3a8ffe;
             border-radius: 15px;
-            padding: 30px;
+            padding: 35px;
             text-align: center;
             margin-bottom: 25px;
             cursor: pointer;
             background: #f8faff;
         }
         
-        .upload-icon {
-            font-size: 50px;
-            color: #3a8ffe;
-            margin-bottom: 15px;
-        }
-        
         #photo-preview {
             max-width: 100%;
-            max-height: 200px;
-            border-radius: 10px;
-            margin-top: 15px;
+            max-height: 220px;
+            border-radius: 12px;
+            margin-top: 20px;
             display: none;
         }
         
         .analysis-result, .porridge-recommendation {
             background: #f8faff;
             border-radius: 15px;
-            padding: 20px;
-            margin-top: 20px;
+            padding: 25px;
+            margin-top: 25px;
             display: none;
+        }
+        
+        .ingredients {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 18px 0;
+        }
+        
+        .ingredient {
+            background: linear-gradient(to right, #ff9a3c, #ff7e00);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.95rem;
         }
         
         .action-buttons {
             display: flex;
             justify-content: center;
-            gap: 15px;
-            margin-top: 30px;
+            gap: 20px;
+            margin-top: 35px;
             flex-wrap: wrap;
         }
         
         .action-btn {
-            padding: 15px 30px;
+            padding: 18px 35px;
             border: none;
             border-radius: 50px;
-            font-size: 1rem;
+            font-size: 1.1rem;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            gap: 12px;
             font-weight: 600;
+            min-width: 200px;
         }
         
         .primary-btn {
@@ -255,34 +351,68 @@
         .secondary-btn {
             background: white;
             color: #3a8ffe;
-            border: 2px solid #3a8ffe;
+            border: 2px solid #3a5fc1;
         }
         
         footer {
             text-align: center;
             margin-top: 40px;
-            padding: 20px;
+            padding: 25px;
             color: #5d6d7e;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
         }
         
         .warning {
             background: #fff3cd;
-            border: 1px solid #ffeaa7;
+            border: 2px solid #ffeaa7;
             color: #856404;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 20px;
-            font-size: 0.9rem;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 25px;
+            font-size: 0.95rem;
         }
         
-        @media (max-width: 768px) {
+        /* 语音状态指示器 */
+        .voice-status {
+            color: white;
+            font-size: 0.9rem;
+            min-width: 120px;
+            text-align: right;
+        }
+        
+        .listening-dots {
+            display: flex;
+            gap: 5px;
+            margin-left: 10px;
+        }
+        
+        .listening-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        
+        .listening-dot:nth-child(1) { animation-delay: -0.32s; }
+        .listening-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+        
+        @media (max-width: 1100px) {
             .main-content {
-                grid-template-columns: 1fr;
+                flex-direction: column;
+            }
+            
+            .ai-doctor, .chat-container, .photo-analysis {
+                width: 100%;
             }
             
             h1 {
-                font-size: 1.8rem;
+                font-size: 2rem;
             }
         }
     </style>
@@ -291,62 +421,73 @@
     <div class="container">
         <header>
             <h1><i class="fas fa-heartbeat"></i> 医小粮AI医学助手</h1>
-            <p class="subtitle">智能体征分析 · 个性化五谷粥推荐 · 会说话的AI医生形象</p>
+            <p class="subtitle">智能体征分析 · 个性化五谷粥推荐 · 支持语音输入</p>
         </header>
         
         <div class="main-content">
-            <div class="card ai-doctor">
+            <div class="ai-doctor">
                 <div class="doctor-avatar">
                     <i class="fas fa-user-md"></i>
                 </div>
                 <h2 class="doctor-name">医小粮</h2>
                 <p class="doctor-title">AI医学健康顾问 · 食疗专家</p>
-                <div class="doctor-status">
-                    <div class="status-indicator"></div>
-                    <span>在线为您服务</span>
-                </div>
                 
                 <div class="speech-bubble" id="doctor-speech">
-                    <p>👋 您好！我是医小粮，您的AI医学助手。我可以帮您分析面部或舌部照片中的体征，并根据中医食疗理论为您推荐合适的五谷粥配方。</p>
+                    <p>👋 您好！我是医小粮，支持语音输入！点击麦克风按钮可以直接用语音与我对话。</p>
                 </div>
                 
                 <div class="warning">
                     <i class="fas fa-exclamation-triangle"></i>
                     <div>
-                        <strong>重要提示：</strong> 本工具仅为健康咨询参考，不能替代专业医疗建议。
+                        <strong>语音使用提示：</strong> 需要现代浏览器（Chrome/Edge）并允许麦克风权限
                     </div>
                 </div>
             </div>
             
-            <div class="card">
+            <div class="chat-container">
                 <div class="chat-header">
-                    <i class="fas fa-comments"></i> 与医小粮对话
+                    <div>
+                        <i class="fas fa-comments"></i> 与医小粮对话
+                    </div>
+                    <div class="voice-controls">
+                        <div class="voice-status" id="voice-status">点击麦克风开始说话</div>
+                        <button class="voice-btn" id="voice-btn" title="语音输入">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="chat-messages" id="chat-messages">
                     <div class="message ai-message">
-                        <div class="message-content">
-                            <strong>医小粮:</strong> 您好！我是医小粮，您的AI医学助手。我可以帮您分析照片中的体征并提供相应的五谷粥建议。
+                        <div class="message-avatar">
+                            <i class="fas fa-user-md"></i>
                         </div>
-                    </div>
-                    <div class="message ai-message">
                         <div class="message-content">
-                            <strong>医小粮:</strong> 请点击右侧上传照片区域，上传您的面部或舌部照片。我会分析其中的体征，然后为您推荐合适的五谷粥配方。
+                            <strong>医小粮:</strong> 您好！我是医小粮，支持语音输入功能。点击右上角的麦克风按钮，可以直接用语音与我对话。
                         </div>
                     </div>
                 </div>
                 <div class="chat-input-area">
-                    <input type="text" class="chat-input" id="user-input" placeholder="输入您的问题...">
-                    <button class="send-btn" id="send-btn">发送</button>
+                    <div class="input-wrapper">
+                        <input type="text" id="user-input" placeholder="输入您的问题或使用语音输入...">
+                        <div class="listening-dots" id="listening-dots" style="display: none;">
+                            <div class="listening-dot"></div>
+                            <div class="listening-dot"></div>
+                            <div class="listening-dot"></div>
+                        </div>
+                    </div>
+                    <button class="send-btn" id="send-btn">
+                        <i class="fas fa-paper-plane"></i> 发送
+                    </button>
                 </div>
             </div>
             
-            <div class="card">
+            <div class="photo-analysis">
                 <h2 class="doctor-title"><i class="fas fa-camera"></i> 照片体征分析</h2>
                 <div class="upload-area" id="upload-area">
                     <div class="upload-icon">
                         <i class="fas fa-cloud-upload-alt"></i>
                     </div>
-                    <p style="font-size: 1.1rem; margin-bottom: 10px; color: #2a5fc1; font-weight: bold;">点击上传照片</p>
+                    <p style="font-size: 1.2rem; margin-bottom: 10px; color: #2a5fc1; font-weight: bold;">点击上传照片</p>
                     <p style="font-size: 0.9rem; color: #5d6d7e;">支持面部、舌部照片，用于体征分析</p>
                     <input type="file" id="photo-upload" accept="image/*" style="display: none;">
                     <img id="photo-preview" src="" alt="照片预览">
@@ -354,9 +495,7 @@
                 
                 <div class="analysis-result" id="analysis-result">
                     <h3><i class="fas fa-stethoscope"></i> 体征分析结果</h3>
-                    <ul class="signs-list" id="signs-list">
-                        <!-- 动态生成 -->
-                    </ul>
+                    <ul class="signs-list" id="signs-list"></ul>
                 </div>
                 
                 <div class="porridge-recommendation" id="porridge-recommendation">
@@ -365,9 +504,7 @@
                     <p id="porridge-description"></p>
                     
                     <h4 style="margin: 15px 0 10px 0; color: #5d6d7e;">主要食材：</h4>
-                    <div class="ingredients" id="ingredients">
-                        <!-- 动态生成 -->
-                    </div>
+                    <div class="ingredients" id="ingredients"></div>
                     
                     <h4 style="margin: 15px 0 10px 0; color: #5d6d7e;">制作方法：</h4>
                     <p class="instructions" id="instructions"></p>
@@ -388,17 +525,198 @@
         </div>
         
         <footer>
-            <p>医小粮 AI医学助手 - 本工具基于AI模拟分析，结果仅供参考</p>
-            <p style="margin-top: 5px;">健康咨询请遵医嘱，食疗建议需结合个人体质</p>
+            <p>医小粮 AI医学助手 - 支持语音输入功能</p>
+            <p style="margin-top: 5px;">建议使用Chrome/Edge浏览器获得最佳语音体验</p>
         </footer>
     </div>
 
     <script>
-        // 简化版的JavaScript功能
+        // 语音识别功能
+        class VoiceRecognition {
+            constructor() {
+                this.recognition = null;
+                this.isListening = false;
+                this.isSupported = false;
+                this.init();
+            }
+            
+            init() {
+                // 检查浏览器是否支持语音识别
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                
+                if (!SpeechRecognition) {
+                    console.warn('您的浏览器不支持语音识别');
+                    this.showNotSupportedMessage();
+                    return;
+                }
+                
+                try {
+                    this.recognition = new SpeechRecognition();
+                    this.recognition.lang = 'zh-CN';
+                    this.recognition.interimResults = false;
+                    this.recognition.continuous = false;
+                    this.isSupported = true;
+                    
+                    this.setupEventListeners();
+                    console.log('语音识别初始化成功');
+                } catch (error) {
+                    console.error('语音识别初始化失败:', error);
+                    this.showNotSupportedMessage();
+                }
+            }
+            
+            setupEventListeners() {
+                this.recognition.onstart = () => {
+                    this.isListening = true;
+                    this.updateUI(true);
+                    console.log('开始语音识别');
+                };
+                
+                this.recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    console.log('识别结果:', transcript);
+                    this.handleResult(transcript);
+                };
+                
+                this.recognition.onerror = (event) => {
+                    console.error('语音识别错误:', event.error);
+                    this.isListening = false;
+                    this.updateUI(false);
+                    
+                    let errorMessage = '语音识别错误';
+                    switch(event.error) {
+                        case 'not-allowed':
+                            errorMessage = '请允许麦克风权限';
+                            break;
+                        case 'no-speech':
+                            errorMessage = '没有检测到语音';
+                            break;
+                        case 'audio-capture':
+                            errorMessage = '无法访问麦克风';
+                            break;
+                    }
+                    
+                    this.showMessage(errorMessage);
+                };
+                
+                this.recognition.onend = () => {
+                    this.isListening = false;
+                    this.updateUI(false);
+                    console.log('语音识别结束');
+                };
+            }
+            
+            start() {
+                if (!this.isSupported) {
+                    this.showNotSupportedMessage();
+                    return;
+                }
+                
+                if (this.isListening) {
+                    this.stop();
+                    return;
+                }
+                
+                try {
+                    this.recognition.start();
+                } catch (error) {
+                    console.error('启动语音识别失败:', error);
+                    this.showMessage('无法启动语音识别，请刷新页面重试');
+                }
+            }
+            
+            stop() {
+                if (this.isListening && this.recognition) {
+                    this.recognition.stop();
+                }
+            }
+            
+            handleResult(transcript) {
+                // 将识别结果填入输入框
+                const userInput = document.getElementById('user-input');
+                userInput.value = transcript;
+                
+                // 自动发送消息（可选）
+                setTimeout(() => {
+                    this.sendMessage();
+                }, 500);
+                
+                // 显示识别结果
+                this.showMessage(`识别到：${transcript}`);
+            }
+            
+            updateUI(listening) {
+                const voiceBtn = document.getElementById('voice-btn');
+                const voiceStatus = document.getElementById('voice-status');
+                const listeningDots = document.getElementById('listening-dots');
+                
+                if (listening) {
+                    voiceBtn.classList.add('listening');
+                    voiceStatus.textContent = '正在聆听...';
+                    listeningDots.style.display = 'flex';
+                } else {
+                    voiceBtn.classList.remove('listening');
+                    voiceStatus.textContent = '点击麦克风开始说话';
+                    listeningDots.style.display = 'none';
+                }
+            }
+            
+            showMessage(message) {
+                const voiceStatus = document.getElementById('voice-status');
+                voiceStatus.textContent = message;
+                
+                // 3秒后恢复默认状态
+                setTimeout(() => {
+                    if (!this.isListening) {
+                        voiceStatus.textContent = '点击麦克风开始说话';
+                    }
+                }, 3000);
+            }
+            
+            showNotSupportedMessage() {
+                const voiceBtn = document.getElementById('voice-btn');
+                const voiceStatus = document.getElementById('voice-status');
+                
+                voiceBtn.style.display = 'none';
+                voiceStatus.textContent = '浏览器不支持语音';
+                voiceStatus.style.color = '#ffdd59';
+                
+                // 添加备选方案提示
+                const warning = document.createElement('div');
+                warning.className = 'warning';
+                warning.style.marginTop = '10px';
+                warning.innerHTML = '<i class="fas fa-info-circle"></i> <strong>语音提示：</strong> 建议使用 Chrome/Edge 浏览器获得语音功能';
+                voiceStatus.parentNode.appendChild(warning);
+            }
+            
+            sendMessage() {
+                const message = document.getElementById('user-input').value.trim();
+                if (!message) return;
+                
+                // 添加用户消息
+                addMessage('您', message, 'user');
+                document.getElementById('user-input').value = '';
+                
+                // 模拟AI响应
+                setTimeout(() => {
+                    const aiResponse = getAIResponse(message);
+                    addMessage('医小粮', aiResponse, 'ai');
+                }, 1000);
+            }
+        }
+        
+        // 初始化语音识别
+        let voiceRecognition = null;
+        
+        // DOM加载完成后初始化
         document.addEventListener('DOMContentLoaded', function() {
+            // 初始化语音识别
+            voiceRecognition = new VoiceRecognition();
+            
             // 获取元素
             const userInput = document.getElementById('user-input');
             const sendBtn = document.getElementById('send-btn');
+            const voiceBtn = document.getElementById('voice-btn');
             const chatMessages = document.getElementById('chat-messages');
             const uploadArea = document.getElementById('upload-area');
             const photoUpload = document.getElementById('photo-upload');
@@ -414,6 +732,19 @@
             analysisResult.style.display = 'none';
             porridgeRecommendation.style.display = 'none';
             
+            // 事件监听
+            sendBtn.addEventListener('click', sendMessage);
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') sendMessage();
+            });
+            
+            // 语音按钮事件
+            voiceBtn.addEventListener('click', function() {
+                if (voiceRecognition) {
+                    voiceRecognition.start();
+                }
+            });
+            
             // 上传照片功能
             uploadArea.addEventListener('click', function() {
                 photoUpload.click();
@@ -421,58 +752,62 @@
             
             photoUpload.addEventListener('change', function(e) {
                 if (e.target.files.length) {
-                    const file = e.target.files[0];
-                    const reader = new FileReader();
-                    
-                    reader.onload = function(e) {
-                        photoPreview.src = e.target.result;
-                        photoPreview.style.display = 'block';
-                        
-                        // 添加消息
-                        addMessage('医小粮', '照片上传成功！请点击"分析照片"按钮进行体征分析。', 'ai');
-                        updateDoctorSpeech('照片上传成功！请点击"分析照片"按钮进行分析。');
-                    };
-                    
-                    reader.readAsDataURL(file);
+                    handleImageUpload(e.target.files[0]);
                 }
             });
             
-            // 发送消息功能
-            sendBtn.addEventListener('click', sendMessage);
-            userInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') sendMessage();
-            });
+            // 分析照片功能
+            analyzeBtn.addEventListener('click', analyzePhoto);
             
+            // 示例分析功能
+            demoBtn.addEventListener('click', loadDemoAnalysis);
+            
+            // 重置功能
+            clearBtn.addEventListener('click', clearAll);
+            
+            // 发送消息函数
             function sendMessage() {
                 const message = userInput.value.trim();
                 if (!message) return;
                 
-                // 添加用户消息
                 addMessage('您', message, 'user');
                 userInput.value = '';
                 
-                // 更新医生说话
-                updateDoctorSpeech('正在思考您的问题...');
-                
-                // AI回复
-                setTimeout(function() {
-                    const response = getAIResponse(message);
-                    addMessage('医小粮', response, 'ai');
-                    updateDoctorSpeech(response);
+                // 模拟AI响应
+                setTimeout(() => {
+                    const aiResponse = getAIResponse(message);
+                    addMessage('医小粮', aiResponse, 'ai');
                 }, 1000);
             }
             
-            // 分析照片功能
-            analyzeBtn.addEventListener('click', function() {
+            // 处理图片上传
+            function handleImageUpload(file) {
+                if (!file.type.startsWith('image/')) {
+                    alert('请上传图片文件！');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    photoPreview.src = e.target.result;
+                    photoPreview.style.display = 'block';
+                    
+                    // 添加系统消息
+                    addMessage('医小粮', '照片上传成功！请点击"分析照片"按钮进行体征分析。', 'ai');
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // 分析照片
+            function analyzePhoto() {
                 if (!photoPreview.src) {
                     addMessage('医小粮', '请先上传照片再进行分析。', 'ai');
                     return;
                 }
                 
                 addMessage('医小粮', '正在分析照片中的体征...', 'ai');
-                updateDoctorSpeech('正在分析照片体征，请稍候...');
                 
-                setTimeout(function() {
+                setTimeout(() => {
                     // 模拟分析结果
                     const signs = [
                         { name: '面色', value: '略显苍白', confidence: '85%' },
@@ -494,20 +829,18 @@
                     displayAnalysisResults(signs, porridge);
                     
                     addMessage('医小粮', '分析完成！根据您的体征，我推荐"补气养血四神粥"。', 'ai');
-                    updateDoctorSpeech('分析完成！为您推荐了合适的五谷粥配方。');
                 }, 2000);
-            });
+            }
             
-            // 示例分析功能
-            demoBtn.addEventListener('click', function() {
-                addMessage('医小粮', '正在加载示例分析...', 'ai');
-                updateDoctorSpeech('加载示例分析中...');
-                
+            // 加载示例分析
+            function loadDemoAnalysis() {
                 // 使用示例图片
                 photoPreview.src = 'https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80';
                 photoPreview.style.display = 'block';
                 
-                setTimeout(function() {
+                addMessage('医小粮', '正在加载示例分析...', 'ai');
+                
+                setTimeout(() => {
                     const signs = [
                         { name: '面色', value: '偏黄无华', confidence: '88%' },
                         { name: '舌质', value: '淡白', confidence: '85%' },
@@ -526,12 +859,11 @@
                     displayAnalysisResults(signs, porridge);
                     
                     addMessage('医小粮', '示例分析完成！根据示例体征，我推荐"健脾祛湿八宝粥"。', 'ai');
-                    updateDoctorSpeech('示例分析完成！');
                 }, 1500);
-            });
+            }
             
             // 重置功能
-            clearBtn.addEventListener('click', function() {
+            function clearAll() {
                 if (confirm('确定要重置所有内容吗？')) {
                     // 清除聊天记录
                     while (chatMessages.children.length > 2) {
@@ -550,19 +882,23 @@
                     photoUpload.value = '';
                     
                     addMessage('医小粮', '已重置所有内容，您可以重新开始。', 'ai');
-                    updateDoctorSpeech('已重置，有什么我可以帮您的吗？');
                 }
-            });
+            }
             
             // 辅助函数
             function addMessage(sender, text, type) {
                 const messageDiv = document.createElement('div');
                 messageDiv.className = 'message ' + (type === 'user' ? 'user-message' : 'ai-message');
                 
+                const avatarDiv = document.createElement('div');
+                avatarDiv.className = 'message-avatar';
+                avatarDiv.innerHTML = `<i class="fas ${type === 'user' ? 'fa-user' : 'fa-user-md'}"></i>`;
+                
                 const contentDiv = document.createElement('div');
                 contentDiv.className = 'message-content';
                 contentDiv.innerHTML = `<strong>${sender}:</strong> ${text}`;
                 
+                messageDiv.appendChild(avatarDiv);
                 messageDiv.appendChild(contentDiv);
                 chatMessages.appendChild(messageDiv);
                 chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -572,17 +908,14 @@
                 const lowerMsg = message.toLowerCase();
                 
                 if (lowerMsg.includes('你好')) return '您好！我是医小粮，您的AI医学助手。';
-                if (lowerMsg.includes('功能')) return '我可以分析照片体征并推荐五谷粥。';
+                if (lowerMsg.includes('功能')) return '我可以分析照片体征并推荐五谷粥，支持语音输入。';
                 if (lowerMsg.includes('照片')) return '请点击上传照片区域，上传面部或舌部照片进行分析。';
                 if (lowerMsg.includes('舌苔')) return '舌苔是中医诊断的重要依据。上传舌部照片我可以为您分析。';
+                if (lowerMsg.includes('语音')) return '点击右上角的麦克风按钮，可以直接用语音与我对话。';
                 if (lowerMsg.includes('粥')) return '我会根据您的体征推荐合适的五谷粥配方。';
                 if (lowerMsg.includes('谢谢')) return '不客气！有任何健康问题都可以问我。';
                 
                 return '我主要专注于通过照片分析体征并提供五谷粥建议。';
-            }
-            
-            function updateDoctorSpeech(text) {
-                doctorSpeech.innerHTML = `<p>${text}</p>`;
             }
             
             function displayAnalysisResults(signs, porridge) {
@@ -597,7 +930,7 @@
                 // 添加体征分析结果
                 signs.forEach(sign => {
                     const li = document.createElement('li');
-                    li.innerHTML = `<span style="font-weight: bold; width: 80px; display: inline-block;">${sign.name}:</span> ${sign.value} (${sign.confidence})`;
+                    li.innerHTML = `<span style="font-weight: bold; width: 100px; display: inline-block;">${sign.name}:</span> ${sign.value} (${sign.confidence})`;
                     signsList.appendChild(li);
                 });
                 
@@ -613,14 +946,13 @@
                     const span = document.createElement('span');
                     span.className = 'ingredient';
                     span.textContent = ingredient;
-                    span.style.cssText = 'background: #ff9a3c; color: white; padding: 5px 12px; border-radius: 20px; margin: 0 5px 5px 0; display: inline-block;';
                     ingredientsDiv.appendChild(span);
                 });
             }
             
             // 初始欢迎消息
-            setTimeout(function() {
-                addMessage('医小粮', '欢迎使用医小粮AI医学助手！上传照片或直接与我对话吧。', 'ai');
+            setTimeout(() => {
+                addMessage('医小粮', '欢迎使用医小粮AI医学助手！支持语音输入功能，点击麦克风按钮试试吧。', 'ai');
             }, 500);
         });
     </script>
